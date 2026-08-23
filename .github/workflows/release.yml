@@ -1,0 +1,87 @@
+name: Build Custom Panel Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+env:
+  VERSION: v1.4.3-custom.1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build backend
+        working-directory: springboot-backend
+        run: mvn -B -DskipTests clean package
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: vite-frontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: vite-frontend
+        run: npm ci && npm run build
+
+      - name: Set up Go 1.23
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache-dependency-path: go-gost/go.sum
+
+      - name: Build GOST binaries
+        working-directory: go-gost
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags='-s -w' -o gost-amd64
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags='-s -w' -o gost-arm64
+
+      - name: Assemble release bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf release
+          mkdir -p release/bundle/frontend release/bundle/database/migrations release/assets
+          cp -R vite-frontend/dist/. release/bundle/frontend/
+          cp vite-frontend/nginx.conf release/bundle/nginx.conf
+          cp springboot-backend/target/*.jar release/bundle/springboot-backend.jar
+          cp gost.sql release/bundle/gost.sql
+          cp database/migrations/*.sql release/bundle/database/migrations/
+          cp docker-compose-release.yml release/bundle/docker-compose-release.yml
+          cp panel_install.sh release/bundle/panel_install.sh
+          cp install.sh release/bundle/install.sh
+          cp go-gost/gost-amd64 release/assets/gost-amd64
+          cp go-gost/gost-arm64 release/assets/gost-arm64
+          cp panel_install.sh release/assets/panel_install.sh
+          cp install.sh release/assets/install.sh
+          tar -czf "release/assets/flux-panel-custom-${VERSION}.tar.gz" -C release/bundle .
+          sha256sum "release/assets/flux-panel-custom-${VERSION}.tar.gz" > "release/assets/flux-panel-custom-${VERSION}.tar.gz.sha256"
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release delete "${VERSION}" --yes 2>/dev/null || true
+          git tag -f "${VERSION}" "${GITHUB_SHA}"
+          git push -f origin "${VERSION}"
+          gh release create "${VERSION}" release/assets/* \
+            --title "${VERSION}" \
+            --notes "自定义面板构建版本。老站业务逻辑保持兼容，多入口/多出口功能独立保留。"

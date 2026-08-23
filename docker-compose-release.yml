@@ -1,0 +1,87 @@
+services:
+  mysql:
+    image: mysql:5.7.44
+    container_name: flux-custom-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Shanghai
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --max_connections=1000
+      - --innodb_buffer_pool_size=256M
+    volumes:
+      - flux_custom_mysql_data:/var/lib/mysql
+      - ./gost.sql:/docker-entrypoint-initdb.d/001-gost.sql:ro
+      - ./database/migrations/20260816_multi_tunnel_beta.sql:/docker-entrypoint-initdb.d/002-multi-tunnel.sql:ro
+      - ./database/migrations/20260817_multi_tunnel_publish.sql:/docker-entrypoint-initdb.d/003-multi-tunnel-publish.sql:ro
+      - ./database/migrations/20260821_direct_entry_pool.sql:/docker-entrypoint-initdb.d/004-direct-entry-pool.sql:ro
+    networks:
+      - flux-custom-network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    image: eclipse-temurin:21-jre-jammy
+    container_name: flux-custom-backend
+    restart: unless-stopped
+    working_dir: /app
+    command: ["sh", "-c", "exec java $$JAVA_OPTS -jar /app/springboot-backend.jar"]
+    environment:
+      DB_HOST: mysql
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      LOG_DIR: /app/logs
+      JAVA_OPTS: "-Xms128m -Xmx512m -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai"
+    ports:
+      - "${BACKEND_PORT}:6365"
+    volumes:
+      - ./springboot-backend.jar:/app/springboot-backend.jar:ro
+      - flux_custom_backend_logs:/app/logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - flux-custom-network
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/6365'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  frontend:
+    image: nginx:1.27-alpine
+    container_name: flux-custom-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT}:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - flux-custom-network
+
+volumes:
+  flux_custom_mysql_data:
+    name: flux_custom_mysql_data
+  flux_custom_backend_logs:
+    name: flux_custom_backend_logs
+
+networks:
+  flux-custom-network:
+    name: flux-custom-network
+    driver: bridge
