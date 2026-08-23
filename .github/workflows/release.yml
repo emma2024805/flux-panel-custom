@@ -36,7 +36,7 @@ jobs:
 
       - name: Build frontend
         working-directory: vite-frontend
-        run: npm install && npm run build
+        run: npm install --legacy-peer-deps && npm run build
 
       - name: Set up Go 1.23
         uses: actions/setup-go@v5
