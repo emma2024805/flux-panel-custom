@@ -106,10 +106,12 @@ download_release() {
   bundle="${temp_dir}/${BUNDLE_NAME}"
   checksum="${bundle}.sha256"
   log "下载自定义面板 ${VERSION}"
-  curl -fL --retry 3 "${RELEASE_BASE}/${BUNDLE_NAME}" -o "$bundle" || \
-    fail "找不到发布包 ${VERSION}，请先在 GitHub Actions 中完成一次构建"
-  curl -fL --retry 3 "${RELEASE_BASE}/${BUNDLE_NAME}.sha256" -o "$checksum" || \
-    fail "找不到发布包校验文件"
+  curl -fL --connect-timeout 15 --max-time 600 --retry 3 "${RELEASE_BASE}/${BUNDLE_NAME}" -o "$bundle" || \
+    curl -fL --connect-timeout 15 --max-time 600 --retry 3 "https://ghfast.top/${RELEASE_BASE}/${BUNDLE_NAME}" -o "$bundle" || \
+    fail "无法下载发布包 ${VERSION}，请检查服务器到 GitHub 的网络"
+  curl -fL --connect-timeout 15 --max-time 120 --retry 3 "${RELEASE_BASE}/${BUNDLE_NAME}.sha256" -o "$checksum" || \
+    curl -fL --connect-timeout 15 --max-time 120 --retry 3 "https://ghfast.top/${RELEASE_BASE}/${BUNDLE_NAME}.sha256" -o "$checksum" || \
+    fail "无法下载发布包校验文件"
   expected="$(awk '{print $1}' "$checksum")"
   actual="$(sha256sum "$bundle" | awk '{print $1}')"
   [[ -n "$expected" && "$expected" == "$actual" ]] || fail "安装包校验失败"

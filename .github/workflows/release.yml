@@ -66,6 +66,9 @@ jobs:
             | grep -Fq 'emma2024805/flux-panel-custom/releases/download/v1.4.3-stable.1/install.sh'
           ! grep -RaqE 'multi-tunnel|entry_pool|MultiTunnel|多入口|多出口' release/bundle/frontend
 
+      - name: Smoke test fresh installation
+        run: bash scripts/smoke-test-release.sh release/bundle
+
       - name: Create or update release
         env:
           GH_TOKEN: ${{ github.token }}
