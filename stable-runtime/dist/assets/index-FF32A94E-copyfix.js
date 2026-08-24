@@ -200551,7 +200551,7 @@ const ThemeProvider = ({ children }) => {
 };
 function Provider({ children }) {
   const navigate = useNavigate();
-  return /* @__PURE__ */ jsxRuntimeExports.jsx($18f2051aff69b9bf$export$a54013f0d02a8f82, { locale: "zh-CN", children: /* @__PURE__ */ jsxRuntimeExports.jsx(HeroUIProvider$2, { navigate, useHref, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(ThemeProvider, { children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsx($18f2051aff69b9bf$export$a54013f0d02a8f82, { locale: "zh-CN", children: /* @__PURE__ */ jsxRuntimeExports.jsx(HeroUIProvider$2, { navigate, useHref, disableAnimation: true, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(ThemeProvider, { children: [
     children,
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       Fe,

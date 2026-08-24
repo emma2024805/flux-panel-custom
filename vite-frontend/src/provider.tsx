@@ -22,7 +22,7 @@ export function Provider({ children }: ProvidersProps) {
 
   return (
     <I18nProvider locale="zh-CN">
-      <HeroUIProvider navigate={navigate} useHref={useHref}>
+      <HeroUIProvider navigate={navigate} useHref={useHref} disableAnimation>
         <ThemeProvider>
           {children}
           <Toaster 
