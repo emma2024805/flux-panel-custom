@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 REPO="emma2024805/flux-panel-custom"
-VERSION="v1.4.3-custom.1"
+VERSION="v1.4.3-stable.1"
 APP_DIR="${FLUX_PANEL_DIR:-/opt/flux-panel-custom}"
 RELEASE_BASE="https://github.com/${REPO}/releases/download/${VERSION}"
 BUNDLE_NAME="flux-panel-custom-${VERSION}.tar.gz"

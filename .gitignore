@@ -165,6 +165,14 @@ jspm_packages/
 dist/
 build/
 
+# 老站稳定版的精确运行成品需要纳入版本库；默认忽略规则不适用于此目录。
+!stable-runtime/
+!stable-runtime/springboot-backend.jar
+!stable-runtime/dist/
+!stable-runtime/dist/**
+!stable-runtime/dist/assets/
+!stable-runtime/dist/assets/**
+
 # ==========================================
 # Go
 # ==========================================

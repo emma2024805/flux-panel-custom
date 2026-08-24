@@ -19,7 +19,7 @@ get_architecture() {
 # 构建下载地址
 build_download_url() {
     local ARCH=$(get_architecture)
-    echo "https://github.com/emma2024805/flux-panel-custom/releases/download/v1.4.3-custom.1/gost-${ARCH}"
+    echo "https://github.com/emma2024805/flux-panel-custom/releases/download/v1.4.3-stable.1/gost-${ARCH}"
 }
 
 # 下载地址

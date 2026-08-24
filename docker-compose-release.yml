@@ -18,9 +18,6 @@ services:
     volumes:
       - flux_custom_mysql_data:/var/lib/mysql
       - ./gost.sql:/docker-entrypoint-initdb.d/001-gost.sql:ro
-      - ./database/migrations/20260816_multi_tunnel_beta.sql:/docker-entrypoint-initdb.d/002-multi-tunnel.sql:ro
-      - ./database/migrations/20260817_multi_tunnel_publish.sql:/docker-entrypoint-initdb.d/003-multi-tunnel-publish.sql:ro
-      - ./database/migrations/20260821_direct_entry_pool.sql:/docker-entrypoint-initdb.d/004-direct-entry-pool.sql:ro
     networks:
       - flux-custom-network
     healthcheck:

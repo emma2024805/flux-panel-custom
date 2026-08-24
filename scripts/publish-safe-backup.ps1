@@ -39,5 +39,5 @@ if ($stagedText -match '(^|/)(\.env|\.env\..*\.local|deploy-application-db\.sql|
 git diff --cached --check
 $message = "backup: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 git commit -m $message
-git push origin HEAD:main
-Write-Output "已推送安全源码备份：$message"
+git push origin HEAD:beta-multi-entry
+Write-Output "已推送多入口测试源码备份到 beta-multi-entry：$message"

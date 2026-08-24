@@ -1,4 +1,4 @@
-name: Build Custom Panel Release
+name: Build Stable Panel Release
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: v1.4.3-custom.1
+  VERSION: v1.4.3-stable.1
 
 jobs:
   build:
@@ -17,26 +17,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-
-      - name: Build backend
-        working-directory: springboot-backend
-        run: mvn -B -DskipTests clean package
-
-      - name: Set up Node 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Build frontend
-        working-directory: vite-frontend
-        run: npm install --legacy-peer-deps && npm run build
 
       - name: Set up Go 1.23
         uses: actions/setup-go@v5
@@ -55,12 +35,11 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf release
-          mkdir -p release/bundle/frontend release/bundle/database/migrations release/assets
-          cp -R vite-frontend/dist/. release/bundle/frontend/
+          mkdir -p release/bundle/frontend release/assets
+          cp -R stable-runtime/dist/. release/bundle/frontend/
           cp vite-frontend/nginx.conf release/bundle/nginx.conf
-          cp springboot-backend/target/*.jar release/bundle/springboot-backend.jar
+          cp stable-runtime/springboot-backend.jar release/bundle/springboot-backend.jar
           cp gost.sql release/bundle/gost.sql
-          cp database/migrations/*.sql release/bundle/database/migrations/
           cp docker-compose-release.yml release/bundle/docker-compose-release.yml
           cp panel_install.sh release/bundle/panel_install.sh
           cp install.sh release/bundle/install.sh
@@ -70,6 +49,8 @@ jobs:
           cp install.sh release/assets/install.sh
           tar -czf "release/assets/flux-panel-custom-${VERSION}.tar.gz" -C release/bundle .
           sha256sum "release/assets/flux-panel-custom-${VERSION}.tar.gz" > "release/assets/flux-panel-custom-${VERSION}.tar.gz.sha256"
+          test "$(sha256sum stable-runtime/springboot-backend.jar | awk '{print $1}')" = "88a02da30863ed82eac39bab771d8a355ca376bc3d1c2c58f88a268e0940853a"
+          ! grep -RaqE 'multi-tunnel|entry_pool|MultiTunnel|多入口|多出口' release/bundle/frontend
 
       - name: Create or update release
         env:
@@ -82,4 +63,4 @@ jobs:
           git push -f origin "${VERSION}"
           gh release create "${VERSION}" release/assets/* \
             --title "${VERSION}" \
-            --notes "自定义面板构建版本。老站业务逻辑保持兼容，多入口/多出口功能独立保留。"
+            --notes "老站稳定备份版。包含老站当前已验证的用户、权限、到期时间、批量授权和清理功能；不包含多入口/多出口测试模块。测试模块保留在 beta-multi-entry 分支。"
