@@ -61,7 +61,9 @@ jobs:
           cp install.sh release/assets/install.sh
           tar -czf "release/assets/flux-panel-custom-${VERSION}.tar.gz" -C release/bundle .
           sha256sum "release/assets/flux-panel-custom-${VERSION}.tar.gz" > "release/assets/flux-panel-custom-${VERSION}.tar.gz.sha256"
-          strings release/bundle/springboot-backend.jar | grep -q 'emma2024805/flux-panel-custom/releases/download/v1.4.3-stable.1/install.sh'
+          unzip -p release/bundle/springboot-backend.jar 'BOOT-INF/classes/com/admin/service/impl/NodeServiceImpl.class' \
+            | strings \
+            | grep -Fq 'emma2024805/flux-panel-custom/releases/download/v1.4.3-stable.1/install.sh'
           ! grep -RaqE 'multi-tunnel|entry_pool|MultiTunnel|多入口|多出口' release/bundle/frontend
 
       - name: Create or update release
