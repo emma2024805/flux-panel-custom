@@ -71,6 +71,20 @@ EOF
   chmod 600 "${APP_DIR}/.env"
 }
 
+configure_panel_address() {
+  load_env
+  local panel_host panel_addr now
+  panel_host="${PANEL_PUBLIC_HOST:-}"
+  if [[ -z "$panel_host" ]]; then
+    panel_host="$(curl -4fsS --max-time 8 https://api.ipify.org 2>/dev/null || true)"
+  fi
+  [[ -n "$panel_host" ]] || return 0
+  panel_addr="${panel_host}:${BACKEND_PORT}"
+  now="$(date +%s%3N)"
+  docker exec flux-custom-mysql mysql -u root -p"${DB_PASSWORD}" "${DB_NAME}" \
+    -e "INSERT INTO vite_config (name,value,time) SELECT 'ip','${panel_addr}',${now} WHERE NOT EXISTS (SELECT 1 FROM vite_config WHERE name='ip'); UPDATE vite_config SET value='${panel_addr}',time=${now} WHERE name='ip';"
+}
+
 backup_panel() {
   [[ -f "${APP_DIR}/.env" ]] || return 0
   load_env
@@ -133,6 +147,7 @@ start_panel() {
   "${COMPOSE[@]}" -f docker-compose-release.yml up -d mysql
   wait_mysql
   apply_migrations
+  configure_panel_address
   "${COMPOSE[@]}" -f docker-compose-release.yml up -d
   for _ in $(seq 1 60); do
     if docker ps --format '{{.Names}}' | grep -qx 'flux-custom-frontend'; then

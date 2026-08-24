@@ -358,12 +358,14 @@ public class NodeServiceImpl extends ServiceImpl<NodeMapper, Node> implements No
      */
     private R buildInstallCommand(Node node) {
         ViteConfig viteConfig = viteConfigService.getOne(new QueryWrapper<ViteConfig>().eq("name", "ip"));
-        if (viteConfig == null) return R.err("请先前往网站配置中设置ip");
+        if (viteConfig == null || StrUtil.isBlank(viteConfig.getValue())) {
+            return R.err("请先前往网站配置中设置ip");
+        }
 
         StringBuilder command = new StringBuilder();
         
         // 第一部分：下载安装脚本  
-        command.append("curl -L https://github.com/bqlpfy/flux-panel/releases/download/1.4.3/install.sh")
+        command.append("curl -L https://github.com/emma2024805/flux-panel-custom/releases/download/v1.4.3-stable.1/install.sh")
                .append(" -o ./install.sh && chmod +x ./install.sh && ");
         
         // 处理服务器地址，如果是IPv6需要添加方括号
