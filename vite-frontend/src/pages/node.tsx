@@ -10,6 +10,7 @@ import { Spinner } from "@heroui/spinner";
 import { Alert } from "@heroui/alert";
 import { Progress } from "@heroui/progress";
 import toast from 'react-hot-toast';
+import { copyText } from "@/utils/clipboard";
 import axios from 'axios';
 
 
@@ -514,7 +515,7 @@ export default function NodePage() {
       const res = await getNodeInstallCommand(node.id);
       if (res.code === 0 && res.data) {
         try {
-          await navigator.clipboard.writeText(res.data);
+          await copyText(res.data);
           toast.success('安装命令已复制到剪贴板');
         } catch (copyError) {
           // 复制失败，显示安装命令模态框
@@ -537,7 +538,7 @@ export default function NodePage() {
   // 手动复制安装命令
   const handleManualCopy = async () => {
     try {
-      await navigator.clipboard.writeText(installCommand);
+      await copyText(installCommand);
       toast.success('安装命令已复制到剪贴板');
       setInstallCommandModal(false);
     } catch (error) {

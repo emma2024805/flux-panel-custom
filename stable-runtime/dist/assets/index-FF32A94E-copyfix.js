@@ -1,4 +1,38 @@
 var __defProp = Object.defineProperty;
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await copyText(text);
+      return;
+    }
+  } catch {
+  }
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.setAttribute("aria-hidden", "true");
+  textarea.style.position = "fixed";
+  textarea.style.top = "0";
+  textarea.style.left = "0";
+  textarea.style.width = "1px";
+  textarea.style.height = "1px";
+  textarea.style.padding = "0";
+  textarea.style.border = "0";
+  textarea.style.outline = "0";
+  textarea.style.opacity = "0";
+  textarea.style.pointerEvents = "none";
+  document.body.appendChild(textarea);
+  let copied = false;
+  try {
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, textarea.value.length);
+    copied = document.execCommand("copy");
+  } finally {
+    document.body.removeChild(textarea);
+  }
+  if (!copied) throw new Error("Clipboard is unavailable");
+}
 var __typeError = (msg) => {
   throw TypeError(msg);
 };
@@ -131104,7 +131138,7 @@ function DashboardPage() {
   };
   const copyToClipboard = async (text) => {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
       zt.success(`已复制`);
     } catch (error) {
       zt.error("复制失败");
@@ -163868,7 +163902,7 @@ function ForwardPage() {
   };
   const copyToClipboard = async (text, label = "内容") => {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
       zt.success(`已复制${label}`);
     } catch (error) {
       zt.error("复制失败");
@@ -166574,7 +166608,7 @@ function NodePage() {
       const res2 = await getNodeInstallCommand(node.id);
       if (res2.code === 0 && res2.data) {
         try {
-          await navigator.clipboard.writeText(res2.data);
+          await copyText(res2.data);
           zt.success("安装命令已复制到剪贴板");
         } catch (copyError) {
           setInstallCommand(res2.data);
@@ -166594,7 +166628,7 @@ function NodePage() {
   };
   const handleManualCopy = async () => {
     try {
-      await navigator.clipboard.writeText(installCommand);
+      await copyText(installCommand);
       zt.success("安装命令已复制到剪贴板");
       setInstallCommandModal(false);
     } catch (error) {

@@ -11,6 +11,7 @@ import { Switch } from "@heroui/switch";
 import { Alert } from "@heroui/alert";
 import { Accordion, AccordionItem } from "@heroui/accordion";
 import toast from 'react-hot-toast';
+import { copyText } from "@/utils/clipboard";
 import {
   DndContext,
   closestCenter,
@@ -792,7 +793,7 @@ export default function ForwardPage() {
   // 复制到剪贴板
   const copyToClipboard = async (text: string, label: string = '内容') => {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
       toast.success(`已复制${label}`);
     } catch (error) {
       toast.error('复制失败');
@@ -1199,7 +1200,7 @@ export default function ForwardPage() {
       }
       const configUrl = `${window.location.origin}/api/v1/open_api/entry_pool?token=${encodeURIComponent(forward.entryPoolToken)}&forward=${forward.id}`;
       try {
-        await navigator.clipboard.writeText(configUrl);
+        await copyText(configUrl);
         toast.success('入口池配置地址已复制，域名只用于拉取配置');
       } catch {
         toast.error('复制失败，请检查浏览器剪贴板权限');
